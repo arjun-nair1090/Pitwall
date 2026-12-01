@@ -10,6 +10,26 @@ export type LatestState =
   | { status: "ready"; data: LatestResult }
   | { status: "error"; message: string; empty: boolean };
 
+// The landing page reads the latest race twice (the race tower and the calls to action), so the
+// request is shared while it is fresh. A failed one is forgotten, so "Try again" really retries.
+const FRESH_MS = 5 * 60 * 1000;
+let shared: { at: number; request: Promise<LatestResult> } | null = null;
+
+export function clearLatestResultCache() {
+  shared = null;
+}
+
+function loadLatest(force: boolean): Promise<LatestResult> {
+  if (!force && shared && Date.now() - shared.at < FRESH_MS) return shared.request;
+  const request = axios.get<LatestResult>("/api/v1/races/latest-result").then((res) => res.data);
+  const entry = { at: Date.now(), request };
+  shared = entry;
+  request.catch(() => {
+    if (shared === entry) shared = null;
+  });
+  return request;
+}
+
 export function useLatestResult(): LatestState & { retry: () => void } {
   const [state, setState] = useState<LatestState>({ status: "loading" });
   const [attempt, setAttempt] = useState(0);
@@ -17,9 +37,8 @@ export function useLatestResult(): LatestState & { retry: () => void } {
   useEffect(() => {
     let live = true;
     setState({ status: "loading" });
-    axios
-      .get<LatestResult>("/api/v1/races/latest-result")
-      .then((res) => live && setState({ status: "ready", data: res.data }))
+    loadLatest(attempt > 0)
+      .then((data) => live && setState({ status: "ready", data }))
       .catch((err) => {
         if (!live) return;
         const empty = err?.response?.status === 404;

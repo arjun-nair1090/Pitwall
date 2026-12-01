@@ -1,6 +1,6 @@
 import Link from "next/link";
+import HeroActions from "@/components/landing/HeroActions";
 import HeroTower from "@/components/landing/HeroTower";
-import { buttonClass } from "@/components/ui/Button";
 import { MODULES } from "@/lib/modules";
 
 const INDEX = MODULES.filter((m) => m.group !== "More");
@@ -19,10 +19,7 @@ export default function LandingPage() {
           <p className="mt-5 max-w-md text-base text-mute md:text-lg">
             Live timing, telemetry and race analysis for every Grand Prix since 2018.
           </p>
-          <div className="mt-7 flex flex-wrap gap-3">
-            <Link href="/live" className={buttonClass({ variant: "primary" })}>Open live timing</Link>
-            <Link href="/compare" className={buttonClass({ variant: "secondary" })}>Compare two drivers</Link>
-          </div>
+          <HeroActions />
         </div>
         <div className="min-w-0 lg:col-span-7">
           <HeroTower />

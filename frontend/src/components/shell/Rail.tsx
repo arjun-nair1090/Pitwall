@@ -10,6 +10,7 @@ import { cn } from "@/lib/cn";
 import { findModuleForPath, GROUP_ORDER, MODULES } from "@/lib/modules";
 import { useRailCollapsed } from "@/lib/railState";
 import { formatRaceDate, nextRace } from "@/lib/season";
+import { liveSessionTitle } from "@/lib/sessionTitle";
 import { usePaletteStore } from "@/store/usePaletteStore";
 import { useF1Store } from "@/store/useTelemetryStore";
 import Wordmark, { Mark } from "./Wordmark";
@@ -35,9 +36,7 @@ function StatusCard() {
 
   const href = live ? "/live" : "/predictions";
   const heading = live ? "Live now" : "Next race";
-  const title = live
-    ? `${session?.meeting_name || session?.circuit_short_name || session?.location || session?.country || "Session"} ${session?.session_name ?? ""}`.trim()
-    : upcoming!.event_name;
+  const title = live ? liveSessionTitle(session) : upcoming!.event_name;
   const note = live ? "Open live timing" : formatRaceDate(upcoming!.race_start_utc);
   const Icon = live ? Radio : CalendarClock;
 
