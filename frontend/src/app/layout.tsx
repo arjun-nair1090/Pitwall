@@ -7,6 +7,7 @@ import "@/design/tokens.css";
 import "./globals.css";
 import { RAIL_INIT_SCRIPT } from "@/lib/railScript";
 import { Analytics } from "@vercel/analytics/next";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 
 // Self-hosted (see src/fonts/) instead of next/font/google: the Google Fonts fetch at `next build`
 // time has no fallback and hard-fails the build on flaky or blocked networks (corporate proxies,
@@ -62,6 +63,7 @@ export default function RootLayout({
           <AppShell>{children}</AppShell>
         </AppInitializer>
         <Analytics />
+        <SpeedInsights />
       </body>
     </html>
   );
